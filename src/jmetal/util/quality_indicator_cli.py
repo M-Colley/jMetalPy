@@ -171,9 +171,12 @@ def _validate_reference_point(ref_point: list[float], front: np.ndarray) -> None
     dominated_by_all = np.all(np.any(front <= ref_array, axis=1))
 
     if not dominated_by_all:
-        print("Warning: Reference point may not be dominated by all solutions in the front.")
-        print(f"Reference point: {ref_point}")
-        print(f"Front max values: {np.max(front, axis=0).tolist()}")
+        print(
+            "Warning: Reference point may not be dominated by all solutions in the front.",
+            file=sys.stderr,
+        )
+        print(f"Reference point: {ref_point}", file=sys.stderr)
+        print(f"Front max values: {np.max(front, axis=0).tolist()}", file=sys.stderr)
 
 
 def create_parser() -> argparse.ArgumentParser:
