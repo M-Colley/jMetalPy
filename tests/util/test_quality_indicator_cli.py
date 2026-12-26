@@ -3,6 +3,7 @@ Test cases for quality indicator CLI utility.
 """
 
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -205,6 +206,28 @@ class QualityIndicatorCLITestCases(unittest.TestCase):
         output = captured_output.getvalue()
         self.assertIn("Fronts normalized", output)
         self.assertIn("Result (igd):", output)
+
+    def test_should_print_reference_point_warning_to_stderr(self):
+        front_file = self.temp_dir / "dominated.csv"
+        front_file.write_text("1,0\n0,1\n3,3\n")
+        test_args = [
+            "quality_indicator_cli.py",
+            str(front_file),
+            str(self.reference_file),
+            "hv",
+            "--format",
+            "json",
+        ]
+
+        with (
+            patch.object(sys, "argv", test_args),
+            patch("sys.stdout", new_callable=io.StringIO) as stdout,
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            main()
+
+        self.assertIn("hv", json.loads(stdout.getvalue()))
+        self.assertIn("Warning: Reference point", stderr.getvalue())
 
 
 if __name__ == "__main__":
